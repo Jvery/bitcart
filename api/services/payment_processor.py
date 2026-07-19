@@ -287,7 +287,7 @@ class PaymentProcessor:
 
     async def process_expire_task(self, invoice: models.Invoice, *, di_context: AsyncContainer) -> None:
         invoice_service = await di_context.get(InvoiceService)
-        invoice = await invoice_service.get(invoice.id)
+        invoice = await invoice_service.get(invoice.id, atomic_update=True)
         if invoice.status == InvoiceStatus.PENDING:  # to ensure there are no duplicate notifications
             await invoice_service.update_status(invoice, InvoiceStatus.EXPIRED)
             await self.plugin_registry.run_hook("invoice_expired", invoice)
